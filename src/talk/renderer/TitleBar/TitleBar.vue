@@ -45,7 +45,7 @@ const { isDevMode } = useDevMode()
 				<DevMenu />
 			</div>
 
-			<div class="title-bar__item title-bar__main-menu-container" data-theme-dark>
+			<div class="title-bar__item" data-theme-dark>
 				<MainMenu />
 			</div>
 
@@ -62,6 +62,14 @@ const { isDevMode } = useDevMode()
 	height: var(--header-height);
 	margin-bottom: calc(-1 * var(--header-height));
 	box-sizing: border-box;
+	background:
+		linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 46%),
+		linear-gradient(105deg, rgba(176, 112, 64, 0.86) 0%, rgba(127, 74, 36, 0.78) 100%);
+	backdrop-filter: blur(18px) saturate(1.25);
+	-webkit-backdrop-filter: blur(18px) saturate(1.25);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.28),
+		0 10px 24px rgba(62, 36, 18, 0.14);
 	color: var(--color-background-plain-text);
 	user-select: none;
 }
@@ -104,12 +112,5 @@ const { isDevMode } = useDevMode()
 	flex: 1 0 auto;
 	height: 100%;
 	-webkit-app-region: drag;
-}
-
-.title-bar__main-menu-container {
-	/* Increase the trigger button size to fill the title bar except for 4px paddings */
-	/* Aligns NcAction's popover with the title bar with 4px distance */
-	/* TODO: instead, either add distance prop to NcActions or decrease the title bar size to 34px + 4px * 2 */
-	--default-clickable-area: 38px;
 }
 </style>

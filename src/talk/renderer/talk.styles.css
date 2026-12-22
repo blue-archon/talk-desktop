@@ -7,8 +7,37 @@
  * Overrides default Nextcloud styles
  */
 
+/*
+ * Server CSS paints html/body with --color-background-plain. Breeze Twilight
+ * sets that token to the brown primary, so startup is a solid brown window
+ * until Vue covers it. Keep this document on the light surface. The title
+ * bar paints its own background.
+ */
+html,
+body {
+	background-color: var(--color-main-background, #fcfcfc) !important;
+	background-image: none !important;
+}
+
+/* Layer a warm wash under the frosted panels. The page itself stays opaque. */
+[data-theme-breezetwilight],
+[data-theme-breezetwilight] body {
+	background-color: #f7f2ec !important;
+	background-image:
+		radial-gradient(880px 520px at 100% -10%, rgba(198, 108, 47, 0.22), transparent 60%),
+		linear-gradient(165deg, #fffdfb 0%, #f3ece4 100%) !important;
+	background-attachment: fixed !important;
+}
+
 #content {
 	margin-top: var(--header-height) !important;
+}
+
+/* The in-page window controls stay after the loading screen. Keep the
+   menus clear of that strip. */
+html.engawa-css-controls #header .title-bar__inner {
+	box-sizing: border-box;
+	padding-inline-end: calc(3 * var(--header-height));
 }
 
 /* Remove Nextcloud header specific focus-visible style */

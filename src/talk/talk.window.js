@@ -10,10 +10,10 @@ const { applyBackForwardNavigation } = require('../app/applyBackForwardNavigatio
 const { applyContextMenu } = require('../app/applyContextMenu.js')
 const { applyDownloadHandler } = require('../app/downloads.ts')
 const { applyExternalLinkHandler } = require('../app/externalLinkHandlers.ts')
-const { getScaledWindowMinSize, getScaledWindowSize, applyZoom, buildTitle, getWindowUrl, getTitleBarSymbolColor } = require('../app/utils.ts')
+const { getScaledWindowMinSize, getScaledWindowSize, applyZoom, buildTitle, getWindowUrl } = require('../app/utils.ts')
 const { applyWheelZoom } = require('../app/zoom.service.ts')
 const { TITLE_BAR_HEIGHT } = require('../constants.js')
-const { BUILD_CONFIG } = require('../shared/build.config.ts')
+const { getWindowBackgroundColor } = require('../app/theme.config.ts')
 const { getBrowserWindowIcon } = require('../shared/icons.utils.js')
 
 /**
@@ -28,7 +28,7 @@ function createTalkWindow() {
 			minWidth: 600,
 			minHeight: 400,
 		}),
-		backgroundColor: BUILD_CONFIG.backgroundColor,
+		backgroundColor: getWindowBackgroundColor(),
 		autoHideMenuBar: true,
 		webPreferences: {
 			preload: TALK_DESKTOP__WINDOW_TALK_PRELOAD_WEBPACK_ENTRY,
@@ -36,11 +36,9 @@ function createTalkWindow() {
 		},
 		icon: getBrowserWindowIcon(),
 		titleBarStyle: getAppConfig('systemTitleBar') ? 'default' : 'hidden',
-		titleBarOverlay: {
-			color: '#FFFFFF00',
-			symbolColor: getTitleBarSymbolColor(),
-			height: Math.round(TITLE_BAR_HEIGHT * zoomFactor),
-		},
+		// Window controls are drawn in the page (talk.html). On Linux,
+		// setTitleBarOverlay only works when titleBarOverlay was passed at
+		// creation, and a transparent overlay paints the glyphs as ghosts.
 		// Position of the top left corner of the traffic light on Mac
 		trafficLightPosition: {
 			x: 12, // In line with SearchBox

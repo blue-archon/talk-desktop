@@ -285,5 +285,40 @@ const TALK_DESKTOP = {
 	verifyCertificate: (url) => ipcRenderer.invoke('certificate:verify', url),
 }
 
+window.addEventListener('DOMContentLoaded', () => {
+	const boot = document.getElementById('engawa-boot')
+	if (!boot) {
+		return
+	}
+	// Keep the in-page window controls. The preload bundle's process polyfill
+	// does not report the real platform, so do not branch on process.platform.
+	document.documentElement.classList.add('engawa-css-controls')
+	const send = (channel) => ipcRenderer.send(channel)
+	document.getElementById('engawa-boot-min')?.addEventListener('click', () => send('window:minimize'))
+	document.getElementById('engawa-boot-max')?.addEventListener('click', () => send('window:toggle-maximize'))
+	document.getElementById('engawa-boot-close')?.addEventListener('click', () => send('window:close'))
+
+	// #header exists as soon as the shell mounts. Talk itself mounts into
+	// #content later, after the slow frontend import. Keep the boot screen
+	// until that content is actually in the page.
+	const markReady = () => {
+		const content = document.getElementById('content')
+		if (!content || content.childElementCount === 0) {
+			return false
+		}
+		document.documentElement.setAttribute('data-engawa-ready', '')
+		return true
+	}
+	if (markReady()) {
+		return
+	}
+	const observer = new MutationObserver(() => {
+		if (markReady()) {
+			observer.disconnect()
+		}
+	})
+	observer.observe(document.documentElement, { childList: true, subtree: true })
+})
+
 // Set global window.TALK_DESKTOP
 contextBridge.exposeInMainWorld('TALK_DESKTOP', TALK_DESKTOP)

@@ -8,8 +8,165 @@
 <head>
 	<meta charset="UTF-8" />
 	<meta name="color-scheme" content="light dark">
+	<style>
+		/* Painted before the app bundle, and kept up until Talk mounts into
+		   #content. The bar matches the loaded title bar. Window buttons stay
+		   in the page: on Wayland a title-bar overlay added after the window
+		   is created never paints minimize, maximize, or close. */
+		html, body {
+			margin: 0;
+			height: 100%;
+			background: #f7f2ec;
+		}
+		#engawa-boot {
+			position: fixed;
+			inset: 0;
+			z-index: 2147483000;
+			display: flex !important;
+			flex-direction: column;
+			background:
+				radial-gradient(880px 520px at 100% -10%, rgba(198, 108, 47, 0.22), transparent 60%),
+				linear-gradient(165deg, #fffdfb 0%, #f3ece4 100%) !important;
+			color: #4a3b32 !important;
+			font: 500 16px/1.4 system-ui, sans-serif !important;
+		}
+		html[data-engawa-ready] #engawa-boot {
+			display: none !important;
+		}
+		#engawa-boot .bar {
+			display: flex !important;
+			align-items: center;
+			flex: 0 0 var(--header-height, 46px);
+			height: var(--header-height, 46px);
+			padding-inline-end: calc(3 * var(--header-height, 46px));
+			background:
+				linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 46%),
+				linear-gradient(105deg, rgba(176, 112, 64, 0.86) 0%, rgba(127, 74, 36, 0.78) 100%) !important;
+			backdrop-filter: blur(18px) saturate(1.25);
+			-webkit-backdrop-filter: blur(18px) saturate(1.25);
+			box-shadow:
+				inset 0 1px 0 rgba(255, 255, 255, 0.28),
+				0 10px 24px rgba(62, 36, 18, 0.14);
+			color: #fff !important;
+			-webkit-app-region: drag;
+		}
+		#engawa-boot .bar-title {
+			padding-inline-start: 16px;
+			color: #fff !important;
+			font-size: 18px !important;
+			font-weight: 700 !important;
+			letter-spacing: 0.01em;
+		}
+		#engawa-window-controls {
+			position: fixed;
+			top: 0;
+			right: 0;
+			z-index: 2147483001 !important;
+			display: flex !important;
+			height: var(--header-height, 46px);
+			-webkit-app-region: no-drag;
+		}
+		#engawa-window-controls button {
+			width: var(--header-height, 46px) !important;
+			height: var(--header-height, 46px) !important;
+			min-width: 0 !important;
+			margin: 0 !important;
+			padding: 0 !important;
+			border: 0 !important;
+			background: transparent !important;
+			color: #fff !important;
+			display: grid !important;
+			place-items: center;
+			cursor: pointer;
+			opacity: 1 !important;
+			visibility: visible !important;
+		}
+		#engawa-window-controls button:hover {
+			background: rgba(255, 255, 255, 0.16) !important;
+		}
+		#engawa-window-controls button.close:hover {
+			background: #c42b1c !important;
+		}
+		#engawa-window-controls .glyph {
+			display: block;
+			box-sizing: border-box;
+		}
+		#engawa-window-controls .glyph.min {
+			width: 12px;
+			border-top: 2px solid #fff;
+		}
+		#engawa-window-controls .glyph.max {
+			width: 11px;
+			height: 11px;
+			border: 2px solid #fff;
+		}
+		#engawa-window-controls .glyph.close {
+			position: relative;
+			width: 12px;
+			height: 12px;
+		}
+		#engawa-window-controls .glyph.close::before,
+		#engawa-window-controls .glyph.close::after {
+			content: "";
+			position: absolute;
+			left: 5px;
+			top: 0;
+			width: 2px;
+			height: 12px;
+			background: #fff;
+		}
+		#engawa-window-controls .glyph.close::before {
+			transform: rotate(45deg);
+		}
+		#engawa-window-controls .glyph.close::after {
+			transform: rotate(-45deg);
+		}
+		#engawa-boot .status {
+			flex: 1;
+			display: flex !important;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: 16px;
+		}
+		#engawa-boot .spinner {
+			width: 42px;
+			height: 42px;
+			border-radius: 50%;
+			border: 3px solid rgba(127, 74, 36, 0.22);
+			border-top-color: #7f4a24;
+			animation: engawa-boot-spin 0.8s linear infinite;
+		}
+		#engawa-boot .status-label {
+			color: #3c2a1e !important;
+			font-size: 20px !important;
+			font-weight: 650 !important;
+		}
+		@keyframes engawa-boot-spin {
+			to { transform: rotate(360deg); }
+		}
+		@media (prefers-reduced-motion: reduce) {
+			#engawa-boot .spinner {
+				animation: none;
+			}
+		}
+	</style>
 </head>
 <body>
+	<div id="engawa-boot">
+		<div class="bar">
+			<div class="bar-title">Nextcloud Talk</div>
+		</div>
+		<div class="status">
+			<div class="spinner" aria-hidden="true"></div>
+			<div class="status-label">Loading…</div>
+		</div>
+	</div>
+	<div id="engawa-window-controls">
+		<button type="button" id="engawa-boot-min" aria-label="Minimize"><span class="glyph min"></span></button>
+		<button type="button" id="engawa-boot-max" aria-label="Maximize"><span class="glyph max"></span></button>
+		<button type="button" id="engawa-boot-close" class="close" aria-label="Close"><span class="glyph close"></span></button>
+	</div>
 	<div id="app"></div>
 </body>
 </html>
